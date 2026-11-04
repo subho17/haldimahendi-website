@@ -14,8 +14,8 @@ import {
 import { usePWAInstall } from "@/hooks/usePWAInstall";
 
 interface InstallAppProps {
-  /** "button" fits inside coloured headers, "card" for page sections. */
-  variant?: "button" | "card";
+  /** "button" fits inside coloured headers, "card" for page sections, "footer" for the site footer. */
+  variant?: "button" | "card" | "footer";
   className?: string;
 }
 
@@ -53,6 +53,23 @@ export default function InstallApp({ variant = "button", className = "" }: Insta
       >
         {installing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
         <span>{installing ? "Installing…" : "Install App"}</span>
+      </button>
+    ) : variant === "footer" ? (
+      <button
+        type="button"
+        onClick={handleInstall}
+        disabled={installing}
+        className="flex items-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors w-fit disabled:opacity-70 cursor-pointer"
+      >
+        {installing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+        <span className="text-left leading-tight">
+          <span className="block text-[9px] uppercase tracking-wider text-gray-300">
+            Add to home screen
+          </span>
+          <span className="block text-xs font-semibold">
+            {installing ? "Installing…" : "Install App"}
+          </span>
+        </span>
       </button>
     ) : (
       <button

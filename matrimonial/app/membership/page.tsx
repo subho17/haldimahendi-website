@@ -388,28 +388,6 @@ export default function MembershipPage() {
     }
   };
 
-  const switchToFree = async () => {
-    if (!userId || !status.isPremium) return;
-    setMessage("");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/membership", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, planId: "free" }),
-      });
-      const data = await res.json();
-      if (data?.success) {
-        setStatus({ tier: "free", expiresAt: null, isPremium: false, plan: null });
-        setMessage("You are now on the Free plan.");
-      }
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const currentPlanName = status.isPremium
     ? status.plan?.badgeLabel || (status.tier === "gold" ? "Gold" : status.tier === "silver" ? "Silver" : status.tier)
     : "Free";
