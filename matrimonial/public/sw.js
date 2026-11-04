@@ -1,4 +1,4 @@
-const CACHE_NAME = 'haldimehendi-v2';
+const CACHE_NAME = 'haldimehendi-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

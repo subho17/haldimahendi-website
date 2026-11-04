@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   Info,
   Crown,
+  Menu,
 } from "lucide-react";
 
 interface SearchResultProfile {
@@ -60,6 +61,7 @@ export default function AuthenticatedNavbar() {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isHelpMenuOpen, setIsHelpMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [notifications, setNotifications] = useState<NavNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -102,6 +104,8 @@ export default function AuthenticatedNavbar() {
   const notifMenuRef = useRef<HTMLDivElement>(null);
   const searchMenuRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileToggleRef = useRef<HTMLDivElement>(null);
 
   // Click outside to close dropdowns
   useEffect(() => {
@@ -118,10 +122,21 @@ export default function AuthenticatedNavbar() {
       if (searchMenuRef.current && !searchMenuRef.current.contains(event.target as Node)) {
         setIsSearchOpen(false);
       }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+        if (!mobileToggleRef.current || !mobileToggleRef.current.contains(event.target as Node)) {
+          setIsMobileMenuOpen(false);
+        }
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- close mobile menu on navigation
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   // Enforce membership gate: free users are locked to opposite gender
   useEffect(() => {
@@ -331,6 +346,7 @@ export default function AuthenticatedNavbar() {
   }, [userId]);
 
   const handleNotifOpen = () => {
+    setIsMobileMenuOpen(false);
     setIsNotifOpen(!isNotifOpen);
     if (!isNotifOpen && unread > 0) {
       fetch("/api/notifications", {
@@ -375,7 +391,7 @@ export default function AuthenticatedNavbar() {
           <Link href="/dashboard" className="flex items-center group shrink-0">
             <div className="flex items-center gap-1 select-none">
               <span className="relative flex items-center">
-                <span className="font-extrabold text-2xl sm:text-3xl lg:text-4xl tracking-tight font-serif italic text-amber-300">
+                <span className="font-extrabold text-xl sm:text-3xl lg:text-4xl tracking-tight font-serif italic text-amber-300">
 haldimehendi
                 </span>
                 {/* Interlocking Rings Emblem */}
@@ -738,6 +754,24 @@ My Haldimehendi
               <span>UPTO 60% OFF</span>
             </div>
 
+            {/* Mobile Menu Toggle (shown only below md) */}
+            <div className="relative md:hidden shrink-0" ref={mobileToggleRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen((open) => !open);
+                  setIsNotifOpen(false);
+                  setIsHelpMenuOpen(false);
+                  setIsUserMenuOpen(false);
+                }}
+                aria-label="Toggle navigation menu"
+                aria-expanded={isMobileMenuOpen}
+                className="flex items-center justify-center w-9 h-9 rounded-full border border-white/40 bg-white/10 text-white hover:bg-white/20 transition-all cursor-pointer shrink-0"
+              >
+                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+
             {/* Notifications Bell */}
             <div className="relative shrink-0" ref={notifMenuRef}>
               <button
@@ -755,7 +789,7 @@ My Haldimehendi
               </button>
 
               {isNotifOpen && (
-                <div className="absolute right-0 mt-2 w-[340px] sm:w-[380px] bg-white rounded-2xl shadow-xl border border-gray-100 z-50 text-gray-800 text-xs overflow-hidden animate-in fade-in zoom-in-95">
+                <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-[380px] sm:w-[380px] bg-white rounded-2xl shadow-xl border border-gray-100 z-50 text-gray-800 text-xs overflow-hidden animate-in fade-in zoom-in-95">
                   <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                     <span className="font-black text-sm text-gray-900">Notifications</span>
                     {notifLoading ? (
@@ -812,10 +846,13 @@ My Haldimehendi
             </div>
 
             {/* Help Dropdown */}
-            <div className="relative shrink-0" ref={helpMenuRef}>
+            <div className="relative shrink-0 hidden sm:block" ref={helpMenuRef}>
               <button
                 type="button"
-                onClick={() => setIsHelpMenuOpen(!isHelpMenuOpen)}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsHelpMenuOpen(!isHelpMenuOpen);
+                }}
                 className="whitespace-nowrap flex items-center gap-1 text-xs sm:text-sm font-semibold text-white hover:text-red-100 transition-colors cursor-pointer py-1"
               >
                 <span>Help</span>
@@ -841,7 +878,10 @@ My Haldimehendi
             <div className="relative shrink-0" ref={userMenuRef}>
               <button
                 type="button"
-                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsUserMenuOpen(!isUserMenuOpen);
+                }}
                 className="whitespace-nowrap flex items-center gap-2 p-1 px-2.5 rounded-full border border-white/40 hover:border-white transition-all cursor-pointer bg-white/10"
               >
                 <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-red-100 border border-white flex items-center justify-center text-red-800 font-bold overflow-hidden shadow-xs shrink-0" style={{ position: "relative" }}>
@@ -928,6 +968,59 @@ My Haldimehendi
 
         </div>
       </div>
+
+      {/* MOBILE NAVIGATION PANEL (below md only) */}
+      {isMobileMenuOpen && (
+        <div
+          ref={mobileMenuRef}
+          className="md:hidden bg-white border-b border-gray-100 shadow-lg animate-in slide-in-from-top-2 duration-200"
+        >
+          <nav className="max-w-7xl mx-auto px-4 py-2 grid grid-cols-2 gap-1">
+            {[
+              { href: "/dashboard", label: "My Haldimehendi" },
+              { href: "/matches", label: "Matches" },
+              { href: "/search", label: "Search" },
+              { href: "/inbox", label: "Inbox" },
+              { href: "/chat", label: "Chat" },
+              { href: "/membership", label: "Premium Plans" },
+            ].map(({ href, label }) => {
+              const active =
+                pathname === href ||
+                (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-amber-50 text-[#d97706]"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-[#d97706]"
+                  }`}
+                >
+                  <span>{label}</span>
+                  {href === "/matches" && matchCount !== null && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-extrabold text-[11px] leading-none">
+                      {matchCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="max-w-7xl mx-auto px-4 pb-3 pt-2 border-t border-gray-100 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-gray-500">
+            <Link href="/help" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#d97706]">
+              Help
+            </Link>
+            <Link href="/safe-online" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#d97706]">
+              Be Safe Online
+            </Link>
+            <Link href="/settings" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#d97706]">
+              Settings
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* 2. SECONDARY WHITE SUB-NAVBAR */}
       <div className="bg-white border-b border-gray-200 text-xs sm:text-sm font-medium text-gray-600">

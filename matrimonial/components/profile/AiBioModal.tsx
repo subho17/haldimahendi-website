@@ -166,7 +166,6 @@ export default function AiBioModal({
   return (
     <div
       className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-5 flex justify-center items-start sm:items-center"
-      style={{ minHeight: "100vh" }}
       onClick={onClose}
     >
       {/* Modal Dialog with definite constrained height so header is NEVER clipped */}

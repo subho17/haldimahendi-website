@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useMounted } from "@/hooks/useMounted";
 import ProfileCompletionPopup from "@/components/ui/ProfileCompletionPopup";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
+import InstallApp from "@/components/pwa/InstallApp";
 
 interface MatchProfile {
   id: string;
@@ -261,6 +262,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-wrap gap-2.5 shrink-0">
+              <InstallApp variant="button" />
               <Link
                 href="/matches"
                 className="px-5 py-2.5 rounded-xl bg-white text-[#d97706] font-bold text-xs sm:text-sm shadow-md hover:bg-red-50 transition-colors"

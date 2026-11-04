@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { Settings, LogOut, Trash2, AlertTriangle, Mail, KeyRound } from "lucide-react";
 import { useMounted } from "@/hooks/useMounted";
+import InstallApp from "@/components/pwa/InstallApp";
 
 export default function SettingsPage() {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -151,6 +152,8 @@ export default function SettingsPage() {
           </div>
 
         </div>
+
+        <InstallApp variant="card" className="mb-8" />
 
       </main>
 
