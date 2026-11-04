@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import PWA from "@/components/PWA";
+import InstallBanner from "@/components/pwa/InstallBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://haldimehendi.com"),
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col bg-white text-[#111827] m-0 p-0 font-sans">
         <AuthProvider>
           <main className="flex-1 flex flex-col">{children}</main>
+          <InstallBanner />
           <PWA />
         </AuthProvider>
       </body>
